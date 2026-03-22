@@ -74,13 +74,23 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   }, [currentStep, draft, reservation, isHydrated]);
 
-  const suggestedLocker =
-    draft.baggageSize
-      ? lockers.find(
-          (locker) =>
-            locker.isAvailable && locker.supportedSizes.includes(draft.baggageSize),
-        ) ?? null
-      : null;
+  const suggestedLocker = (() => {
+    if (!draft.baggageSize) {
+      return null;
+    }
+
+   const baggageSize = draft.baggageSize;
+
+return baggageSize
+  ? (
+      lockers.find(
+        (locker) =>
+          locker.isAvailable &&
+          locker.supportedSizes.includes(baggageSize),
+      ) ?? null
+    )
+  : null;
+  })();
 
   const canCheckout = canStartCheckout(draft) && Boolean(suggestedLocker);
 
