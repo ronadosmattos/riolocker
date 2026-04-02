@@ -1,20 +1,7 @@
 import type { Metadata } from "next";
-import { Poppins, Sora } from "next/font/google";
 import "./globals.css";
 import { AppHeader } from "@/components/layout/app-header";
 import { BookingProvider } from "@/state/booking-context";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-});
-
-const sora = Sora({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["600", "700"],
-});
 
 export const metadata: Metadata = {
   title: "Rio Locker",
@@ -28,9 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`${poppins.variable} ${sora.variable}`}>
+      <body>
         <BookingProvider>
           <AppHeader />
+          <div className="app-header-spacer" aria-hidden="true" />
           {children}
         </BookingProvider>
       </body>

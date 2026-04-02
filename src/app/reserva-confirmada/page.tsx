@@ -19,7 +19,7 @@ export default function ReservaConfirmadaPage() {
         <main className="section-spacing">
           <SectionCard
             title="Nenhuma reserva confirmada no momento"
-            description="Complete o checkout simulado para gerar os códigos e ver esta tela."
+            description="Complete o checkout para gerar os códigos e acessar esta tela."
           >
             <PrimaryButton href="/reserva">Iniciar reserva</PrimaryButton>
           </SectionCard>

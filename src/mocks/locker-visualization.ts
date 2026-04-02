@@ -20,37 +20,28 @@ const moduleAStatuses: LockerVisualStatus[] = [
   "locado",
   "disponivel",
   "disponivel",
-  "locado",
-  "disponivel",
-  "disponivel",
 ];
 
 const moduleBStatuses: LockerVisualStatus[] = [
-  "locado",
-  "disponivel",
-  "disponivel",
-  "indisponivel",
-  "locado",
-  "disponivel",
-  "disponivel",
-  "locado",
   "disponivel",
   "disponivel",
   "locado",
   "disponivel",
   "indisponivel",
   "disponivel",
+  "locado",
   "disponivel",
+  "locado",
 ];
 
 export const lockerVisualization: LockerVisualItem[] = [...moduleAStatuses, ...moduleBStatuses].map(
   (status, index) => {
-    const module = index < 15 ? "A" : "B";
-    const order = index < 15 ? index + 1 : index - 14;
+    const lockerModule = index < 12 ? "A" : "B";
+    const order = index < 12 ? index + 1 : index - 11;
 
     return {
-      id: `visual-${module.toLowerCase()}-${String(order).padStart(2, "0")}`,
-      module,
+      id: `visual-${lockerModule.toLowerCase()}-${String(order).padStart(2, "0")}`,
+      module: lockerModule,
       number: String(order).padStart(2, "0"),
       status,
     };

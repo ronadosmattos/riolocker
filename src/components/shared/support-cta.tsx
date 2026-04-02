@@ -11,7 +11,7 @@ export function SupportCta({ compact = false }: SupportCtaProps) {
     <section style={{ marginTop: 24 }}>
       <SectionCard
         title="Precisa de ajuda? Fale com o suporte."
-        description="Canal principal do MVP: WhatsApp. Email segue como apoio complementar."
+        description="WhatsApp e Email disponíveis para orientar sua reserva."
       >
         <div className="grid-stack">
           <p style={{ margin: 0, lineHeight: 1.7 }}>

@@ -21,7 +21,7 @@ import { baggageOptions } from "@/mocks/baggage-options";
 import { durationOptions } from "@/mocks/duration-options";
 import { useBooking } from "@/state/booking-context";
 
-const steps = ["Tempo de locação", "Tipo de bagagem", "Seus dados", "Resumo da reserva"];
+const steps = ["Tempo", "Bagagem", "Dados", "Resumo"];
 
 export default function ReservaPage() {
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function ReservaPage() {
   const { currentStep, draft, nextStep, prevStep, updateDraft, resetBooking, canCheckout } =
     useBooking();
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const isOpenNow = isRioLockerOpen(now);
   const immediateDurationIds = getImmediateAvailableDurationIds(durationOptions, now);
   const delayedDurationIds = durationOptions
@@ -70,8 +70,8 @@ export default function ReservaPage() {
             <span className="eyebrow">Fluxo de reserva</span>
             <h1 className="page-title">Reserve seu armário em poucos passos.</h1>
             <p className="page-description">
-              Escolha o tempo, informe o tipo de bagagem, preencha seus dados e veja a
-              sugestão de armário compatível antes do pagamento simulado.
+              Escolha o tempo, defina o perfil da bagagem, preencha seus dados e veja a
+              sugestão de alocação compatível antes do pagamento.
             </p>
           </div>
 
@@ -82,7 +82,7 @@ export default function ReservaPage() {
               {currentStep === 0 ? (
                 <SectionCard
                   title="1. Escolha o tempo de locação"
-                  description="Valores sugeridos para o MVP do Rio Locker."
+                  description="Selecione a modalidade desejada para iniciar a reserva."
                 >
                   <div className="grid-stack">
                     <div className={`info-strip ${isOpenNow ? "" : "info-strip-warning"}`}>
@@ -113,13 +113,45 @@ export default function ReservaPage() {
               {currentStep === 1 ? (
                 <SectionCard
                   title="2. Selecione o tipo de bagagem"
-                  description="O armário será sugerido automaticamente com base nessa informação."
+                  description="Os perfis abaixo refletem os tamanhos reais dos lockers da unidade."
                 >
-                  <BaggageSelector
-                    options={baggageOptions}
-                    selectedSize={draft.baggageSize}
-                    onSelect={(baggageSize) => updateDraft({ baggageSize })}
-                  />
+                  <div className="grid-stack">
+                    <BaggageSelector
+                      options={baggageOptions}
+                      selectedSize={draft.baggageSize}
+                      onSelect={(baggageSize) => updateDraft({ baggageSize })}
+                    />
+
+                    <div className="info-strip">
+                      Unidade atual com 20 espaços: 18 lockers ESP/G para bolsas, mochilas e
+                      malas de cabine, além de 2 lockers GG para malas maiores compatíveis.
+                    </div>
+
+                    <div className="info-tile">
+                      <span className="tile-label">Quantidade de bagagens</span>
+                      <div className="counter-row">
+                        <button
+                          type="button"
+                          className="icon-button"
+                          onClick={() =>
+                            updateDraft({ bagCount: Math.max(1, draft.bagCount - 1) })
+                          }
+                        >
+                          -
+                        </button>
+                        <strong>{draft.bagCount}</strong>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          onClick={() =>
+                            updateDraft({ bagCount: Math.min(4, draft.bagCount + 1) })
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </SectionCard>
               ) : null}
 
@@ -152,8 +184,7 @@ export default function ReservaPage() {
                     </div>
 
                     <p className="muted-text" style={{ margin: 0, lineHeight: 1.6 }}>
-                      Login rápido por email nesta versão teste. O checkout segue logo após o
-                      resumo da reserva.
+                      Login rápido por email para acompanhar sua reserva e seguir para o checkout.
                     </p>
                   </div>
                 </SectionCard>
@@ -162,7 +193,7 @@ export default function ReservaPage() {
               {currentStep === 3 ? (
                 <SectionCard
                   title="4. Resumo inicial"
-                  description="Confira os dados escolhidos e a sugestão mockada de armário."
+                  description="Confira perfil, medidas, quantidade e sugestão de alocação antes de revisar."
                 >
                   <BookingSummary />
                 </SectionCard>

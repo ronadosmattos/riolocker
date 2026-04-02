@@ -23,9 +23,13 @@ export function BaggageSelector({
         >
           <div className="selection-title">
             <span>{option.label}</span>
-            <span>{option.size}</span>
+            <span>{option.lockerLabel}</span>
           </div>
           <p className="selection-description">{option.description}</p>
+          <div className="selection-meta">
+            <span>{option.dimensions}</span>
+            <span>{option.capacityLabel}</span>
+          </div>
         </button>
       ))}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PageShell } from "@/components/layout/page-shell";
 import { AccessCodeCard } from "@/components/reservation/access-code-card";
 import { CountdownTimer } from "@/components/reservation/countdown-timer";
@@ -13,7 +14,8 @@ import { getLockerById } from "@/lib/booking";
 import { useBooking } from "@/state/booking-context";
 
 export default function MinhaReservaPage() {
-  const { reservation, extendReservation } = useBooking();
+  const router = useRouter();
+  const { reservation } = useBooking();
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function MinhaReservaPage() {
       : remainingMinutes <= 5
         ? "Faltam menos de 5 minutos para o fim da reserva."
         : remainingMinutes <= 15
-          ? "Faltam cerca de 15 minutos. Se precisar, faça a extensão mockada agora."
+          ? "Faltam cerca de 15 minutos. Se precisar, faça a extensão agora."
           : remainingMinutes <= 30
             ? "Faltam cerca de 30 minutos para o fim do período contratado."
             : "Sua reserva está ativa e tudo segue normalmente.";
@@ -62,8 +64,7 @@ export default function MinhaReservaPage() {
             <span className="eyebrow">Minha reserva</span>
             <h1 className="page-title">Acompanhe seu tempo restante e os acessos do locker.</h1>
             <p className="page-description">
-              Painel simples para a versão teste, com status, códigos de acesso e extensão
-              mockada da locação.
+              Painel com status, códigos de acesso e extensão da locação.
             </p>
           </div>
 
@@ -86,7 +87,7 @@ export default function MinhaReservaPage() {
                   <div className="info-strip">{alertMessage}</div>
                   <div className="step-actions">
                     <PrimaryButton
-                      onClick={extendReservation}
+                      onClick={() => router.push("/checkout?extend=1")}
                       disabled={reservation.extendedOnce}
                     >
                       {reservation.extendedOnce ? "Extensão já aplicada" : "Estender tempo"}

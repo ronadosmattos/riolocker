@@ -1,99 +1,79 @@
-import { PageShell } from "@/components/layout/page-shell";
+import { HomeStickyCta } from "@/components/home/home-sticky-cta";
 import { LocationCard } from "@/components/home/location-card";
-import { LockerMap } from "@/components/home/locker-map";
+import { PageShell } from "@/components/layout/page-shell";
 import { PrimaryButton } from "@/components/shared/primary-button";
 import { SectionCard } from "@/components/shared/section-card";
 import { SupportCta } from "@/components/shared/support-cta";
 
-const highlights = [
-  "Reserva online rápida para malas, mochilas e bolsas de viagem.",
-  "Localização em Copacabana com operação em galeria monitorada.",
-  "Acesso prático para quem está em trânsito no Rio de Janeiro.",
-];
-
-const operatingInfo = [
-  "Segunda a sábado, das 8h às 19h.",
-  "1 unidade inicial com 30 espaços disponíveis.",
-  "Armários compatíveis com bagagens P, M e G.",
+const heroBullets = [
+  "Reserva online 24h com acesso presencial ajustado ao próximo horário disponível.",
+  "Galeria monitorada em Copacabana para uso rápido e seguro.",
+  "20 espaços na unidade, com perfis para bagagens compactas e malas maiores.",
 ];
 
 export default function HomePage() {
   return (
     <PageShell>
       <main className="section-spacing">
-        <section className="hero-layout">
+        <section className="home-hero-shell">
+          <section className="home-hero-card">
+            <div className="home-hero-brand">
+              <span className="home-hero-brand-mark" aria-hidden="true" />
+              <span>RIO LOCKER</span>
+            </div>
+
+            <div className="grid-stack" style={{ gap: 12 }}>
+              <h1 className="home-hero-title">Guarde sua bagagem com segurança em Copacabana.</h1>
+              <p className="home-hero-description">
+                Segurança monitorada, operação pensada para viajantes e praticidade para
+                continuar o dia com mais liberdade.
+              </p>
+            </div>
+
+            <div className="grid-stack home-hero-content">
+              <div className="grid-stack" style={{ gap: 12 }}>
+                <PrimaryButton href="/reserva">Iniciar reserva</PrimaryButton>
+                <PrimaryButton variant="secondary" href="/locais/rio-locker-copacabana">
+                  Conheça o Locker
+                </PrimaryButton>
+              </div>
+
+              <div className="hero-bullets">
+                {heroBullets.map((item) => (
+                  <div key={item} className="hero-bullet">
+                    <span className="hero-bullet-dot" aria-hidden="true" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           <SectionCard
-            accent="dark"
-            title="Guarde sua bagagem com segurança em Copacabana."
-            description="O Rio Locker oferece uma experiência prática para quem precisa circular com leveza entre check-out, praia, passeio ou conexão."
+            title="FUNCIONAMENTO"
+            description="Informações essenciais antes da reserva."
           >
             <div className="grid-stack">
-              <span className="eyebrow">Reserva online simples e rápida</span>
-              <p className="muted-text" style={{ margin: 0, lineHeight: 1.7 }}>
-                Operação dentro de galeria com segurança monitorada, pensada para viajantes
-                que precisam de praticidade e confiança durante o dia.
-              </p>
-              <div className="step-actions">
-                <PrimaryButton href="/reserva">Iniciar reserva</PrimaryButton>
+              <div className="info-strip">Segunda a sábado, das 8h às 19h.</div>
+              <div className="info-strip">Reserva online disponível 24h por dia.</div>
+              <div className="info-strip">
+                Fora do horário, o uso começa no próximo horário operacional disponível.
               </div>
-              <LocationCard embedded />
             </div>
           </SectionCard>
 
-          <div className="hero-card-grid">
-            <SectionCard
-              title="Por que usar o Rio Locker"
-              description="Tudo o que importa para decidir rápido."
-            >
-              <div className="grid-stack">
-                {highlights.map((item) => (
-                  <p key={item} style={{ margin: 0, lineHeight: 1.6 }}>
-                    {item}
-                  </p>
-                ))}
-              </div>
-            </SectionCard>
+          <SectionCard
+            title="Rio Locker em Copacabana"
+            accent="dark"
+          >
+            <LocationCard embedded />
+          </SectionCard>
 
-            <SectionCard
-              title="Funcionamento"
-              description="Informações essenciais antes da reserva."
-            >
-              <div className="grid-stack">
-                {operatingInfo.map((item) => (
-                  <p key={item} style={{ margin: 0, lineHeight: 1.6 }}>
-                    {item}
-                  </p>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
+          <SupportCta compact />
         </section>
-
-        <section style={{ marginTop: 24 }}>
-          <div className="content-layout">
-            <SectionCard
-              title="Segurança, praticidade e rapidez para quem está em trânsito"
-              description="Escolha o tempo, selecione o tipo de bagagem e veja a sugestão de armário compatível em poucos passos."
-            >
-              <div className="grid-stack">
-                <p style={{ margin: 0, lineHeight: 1.7 }}>
-                  O fluxo de teste já percorre a jornada principal no navegador, com checkout
-                  simulado, confirmação de acesso e painel de acompanhamento da reserva.
-                </p>
-                <div className="step-actions">
-                  <PrimaryButton href="/reserva">Começar agora</PrimaryButton>
-                </div>
-              </div>
-            </SectionCard>
-          </div>
-        </section>
-
-        <section style={{ marginTop: 24 }}>
-          <LockerMap />
-        </section>
-
-        <SupportCta />
       </main>
+
+      <HomeStickyCta />
     </PageShell>
   );
 }

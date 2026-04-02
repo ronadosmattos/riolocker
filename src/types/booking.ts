@@ -1,5 +1,10 @@
 export type BaggageSize = "P" | "M" | "G";
-export type ReservationStatus = "rascunho" | "aguardando_pagamento" | "ativa" | "atencao" | "atrasada";
+export type ReservationStatus =
+  | "rascunho"
+  | "aguardando_pagamento"
+  | "ativa"
+  | "atencao"
+  | "atrasada";
 
 export type DurationOption = {
   id: string;
@@ -13,12 +18,16 @@ export type BaggageOption = {
   size: BaggageSize;
   label: string;
   description: string;
+  lockerLabel: string;
+  dimensions: string;
+  capacityLabel: string;
 };
 
 export type Locker = {
   id: string;
   module: "A" | "B";
   number: string;
+  lockerType: "ESP" | "G" | "GG";
   supportedSizes: BaggageSize[];
   isAvailable: boolean;
 };
@@ -26,8 +35,10 @@ export type Locker = {
 export type BookingDraft = {
   durationId: string | null;
   baggageSize: BaggageSize | null;
+  bagCount: number;
   customerName: string;
   customerEmail: string;
+  promoCode: string;
 };
 
 export type AccessCodes = {
@@ -35,11 +46,18 @@ export type AccessCodes = {
   lockerCode: string;
 };
 
+export type AuthUser = {
+  id: string;
+  name: string;
+  email: string;
+};
+
 export type ReservationRecord = {
   id: string;
   status: ReservationStatus;
   durationId: string;
   baggageSize: BaggageSize;
+  bagCount: number;
   customerName: string;
   customerEmail: string;
   lockerId: string;

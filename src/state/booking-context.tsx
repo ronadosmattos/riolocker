@@ -3,18 +3,20 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { buildReservation, canStartCheckout, getReservationStatus } from "@/lib/booking";
 import { lockers } from "@/mocks/lockers";
-import { BookingDraft, Locker, ReservationRecord } from "@/types/booking";
+import { AuthUser, BookingDraft, Locker, ReservationRecord } from "@/types/booking";
 
 type StoredState = {
   currentStep: number;
   draft: BookingDraft;
   reservation: ReservationRecord | null;
+  currentUser: AuthUser | null;
 };
 
 type BookingContextValue = {
   currentStep: number;
   draft: BookingDraft;
   reservation: ReservationRecord | null;
+  currentUser: AuthUser | null;
   suggestedLocker: Locker | null;
   canCheckout: boolean;
   updateDraft: (partial: Partial<BookingDraft>) => void;
@@ -24,6 +26,8 @@ type BookingContextValue = {
   resetBooking: () => void;
   completePayment: () => boolean;
   extendReservation: () => void;
+  signInMock: (payload: { name: string; email: string }) => void;
+  signOutMock: () => void;
 };
 
 const STORAGE_KEY = "rio-locker-booking";
@@ -31,8 +35,10 @@ const STORAGE_KEY = "rio-locker-booking";
 const initialDraft: BookingDraft = {
   durationId: null,
   baggageSize: null,
+  bagCount: 1,
   customerName: "",
   customerEmail: "",
+  promoCode: "",
 };
 
 const BookingContext = createContext<BookingContextValue | undefined>(undefined);
@@ -41,6 +47,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [draft, setDraft] = useState<BookingDraft>(initialDraft);
   const [reservation, setReservation] = useState<ReservationRecord | null>(null);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
@@ -52,6 +59,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         setCurrentStep(parsed.currentStep ?? 0);
         setDraft(parsed.draft ?? initialDraft);
         setReservation(parsed.reservation ?? null);
+        setCurrentUser(parsed.currentUser ?? null);
       } catch {
         window.localStorage.removeItem(STORAGE_KEY);
       }
@@ -69,28 +77,22 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       currentStep,
       draft,
       reservation,
+      currentUser,
     };
 
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [currentStep, draft, reservation, isHydrated]);
+  }, [currentStep, draft, reservation, currentUser, isHydrated]);
 
-  const suggestedLocker = (() => {
-    if (!draft.baggageSize) {
-      return null;
-    }
+  const baggageSize = draft.baggageSize;
+  let suggestedLocker: Locker | null = null;
 
-   const baggageSize = draft.baggageSize;
-
-return baggageSize
-  ? (
+  if (baggageSize) {
+    suggestedLocker =
       lockers.find(
         (locker) =>
-          locker.isAvailable &&
-          locker.supportedSizes.includes(baggageSize),
-      ) ?? null
-    )
-  : null;
-  })();
+          locker.isAvailable && locker.supportedSizes.includes(baggageSize),
+      ) ?? null;
+  }
 
   const canCheckout = canStartCheckout(draft) && Boolean(suggestedLocker);
 
@@ -136,7 +138,9 @@ return baggageSize
         return current;
       }
 
-      const nextEndDate = new Date(new Date(current.endAt).getTime() + 3 * 60 * 60 * 1000);
+      const nextEndDate = new Date(
+        new Date(current.endAt).getTime() + 3 * 60 * 60 * 1000,
+      );
 
       return {
         ...current,
@@ -148,24 +152,23 @@ return baggageSize
     });
   };
 
-  useEffect(() => {
-    setReservation((current) => {
-      if (!current) {
-        return current;
-      }
-
-      const nextStatus = getReservationStatus(current.endAt);
-
-      if (nextStatus === current.status) {
-        return current;
-      }
-
-      return {
-        ...current,
-        status: nextStatus,
-      };
+  const signInMock = (payload: { name: string; email: string }) => {
+    setCurrentUser({
+      id: `user-${Date.now()}`,
+      name: payload.name || "Cliente Rio Locker",
+      email: payload.email,
     });
-  }, [reservation?.endAt]);
+
+    setDraft((current) => ({
+      ...current,
+      customerName: payload.name || current.customerName,
+      customerEmail: payload.email || current.customerEmail,
+    }));
+  };
+
+  const signOutMock = () => {
+    setCurrentUser(null);
+  };
 
   return (
     <BookingContext.Provider
@@ -178,6 +181,7 @@ return baggageSize
               status: getReservationStatus(reservation.endAt),
             }
           : null,
+        currentUser,
         suggestedLocker,
         canCheckout,
         updateDraft,
@@ -187,6 +191,8 @@ return baggageSize
         resetBooking,
         completePayment,
         extendReservation,
+        signInMock,
+        signOutMock,
       }}
     >
       {children}

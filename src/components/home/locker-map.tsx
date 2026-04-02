@@ -16,8 +16,8 @@ export function LockerMap() {
 
   return (
     <SectionCard
-      title="Mapa simples dos armários"
-      description="Visão mockada da unidade atual com 2 módulos e 30 espaços para apresentação."
+      title="Armários disponíveis"
+      description="Visão da unidade atual com 20 espaços: 18 para bolsas, mochilas e malas de cabine, além de 2 lockers GG."
     >
       <div className="grid-stack">
         <div className="detail-grid">
@@ -49,7 +49,7 @@ export function LockerMap() {
             <div key={module} className="module-card">
               <div className="module-head">
                 <strong>Módulo {module}</strong>
-                <span>15 espaços</span>
+                <span>{module === "A" ? "12 espaços" : "8 espaços"}</span>
               </div>
               <div className="lockers-grid">
                 {lockerVisualization

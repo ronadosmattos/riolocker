@@ -1,9 +1,16 @@
 "use client";
 
-import { baggageOptions } from "@/mocks/baggage-options";
 import { useBooking } from "@/state/booking-context";
 import { formatCurrency, formatDateTime } from "@/lib/formatters";
-import { getDurationById, getLockerById } from "@/lib/booking";
+import {
+  getBaggageOption,
+  getBookingSubtotal,
+  getBookingTotal,
+  getDurationById,
+  getLockerAllocationLabel,
+  getLockerById,
+  getProtectionFee,
+} from "@/lib/booking";
 import { getReservationStartDate } from "@/lib/operating-hours";
 
 type BookingSummaryProps = {
@@ -15,13 +22,14 @@ export function BookingSummary({ compact = false, showCodes = false }: BookingSu
   const { draft, reservation, suggestedLocker } = useBooking();
 
   const selectedDuration = getDurationById(reservation?.durationId ?? draft.durationId);
-  const selectedBaggage = baggageOptions.find(
-    (option) => option.size === (reservation?.baggageSize ?? draft.baggageSize),
-  );
+  const selectedBaggage = getBaggageOption(reservation?.baggageSize ?? draft.baggageSize);
   const locker = reservation ? getLockerById(reservation.lockerId) : suggestedLocker;
   const customerName = reservation?.customerName ?? draft.customerName;
   const customerEmail = reservation?.customerEmail ?? draft.customerEmail;
-  const amountCents = reservation?.amountCents ?? selectedDuration?.priceCents;
+  const bagCount = reservation?.bagCount ?? draft.bagCount;
+  const subtotalCents = reservation ? reservation.amountCents - getProtectionFee(bagCount) : getBookingSubtotal(draft);
+  const protectionFeeCents = getProtectionFee(bagCount);
+  const totalCents = reservation?.amountCents ?? getBookingTotal(draft);
   const projectedStartAt =
     !reservation && selectedDuration ? getReservationStartDate(selectedDuration.hours).toISOString() : null;
 
@@ -33,15 +41,47 @@ export function BookingSummary({ compact = false, showCodes = false }: BookingSu
       </div>
 
       <div className="summary-item">
-        <span className="summary-label">Valor final</span>
-        <span className="summary-value">
-          {amountCents ? formatCurrency(amountCents) : "A definir"}
-        </span>
+        <span className="summary-label">Quantidade de bagagens</span>
+        <span className="summary-value">{bagCount}</span>
       </div>
 
       <div className="summary-item">
         <span className="summary-label">Tipo de bagagem</span>
         <span className="summary-value">{selectedBaggage?.label ?? "Não selecionado"}</span>
+      </div>
+
+      {selectedBaggage ? (
+        <>
+          <div className="summary-item">
+            <span className="summary-label">Perfil do locker</span>
+            <span className="summary-value">{selectedBaggage.lockerLabel}</span>
+          </div>
+          <div className="summary-item">
+            <span className="summary-label">Medidas do locker</span>
+            <span className="summary-value">{selectedBaggage.dimensions}</span>
+          </div>
+          <div className="summary-item">
+            <span className="summary-label">Alocação estimada</span>
+            <span className="summary-value">
+              {getLockerAllocationLabel(reservation?.baggageSize ?? draft.baggageSize, bagCount)}
+            </span>
+          </div>
+        </>
+      ) : null}
+
+      <div className="summary-item">
+        <span className="summary-label">Subtotal</span>
+        <span className="summary-value">{formatCurrency(subtotalCents)}</span>
+      </div>
+
+      <div className="summary-item">
+        <span className="summary-label">Taxa de proteção</span>
+        <span className="summary-value">{formatCurrency(protectionFeeCents)}</span>
+      </div>
+
+      <div className="summary-item">
+        <span className="summary-label">Total</span>
+        <span className="summary-value">{formatCurrency(totalCents)}</span>
       </div>
 
       <div className="summary-item">
@@ -55,9 +95,16 @@ export function BookingSummary({ compact = false, showCodes = false }: BookingSu
       </div>
 
       <div className="summary-item">
+        <span className="summary-label">Local</span>
+        <span className="summary-value">Rio Locker Copacabana</span>
+      </div>
+
+      <div className="summary-item">
         <span className="summary-label">Armário sugerido</span>
         <span className="summary-value">
-          {locker ? `Módulo ${locker.module} · ${locker.number}` : "Selecione a bagagem"}
+          {locker
+            ? `Módulo ${locker.module} · ${locker.number} · ${locker.lockerType}`
+            : "Selecione a bagagem"}
         </span>
       </div>
 
@@ -95,8 +142,8 @@ export function BookingSummary({ compact = false, showCodes = false }: BookingSu
 
       {!compact && locker ? (
         <div className="info-strip">
-          Compatibilidade mockada confirmada para o tamanho escolhido. O fluxo desta versão
-          teste segue até a confirmação e o acompanhamento da reserva.
+          Compatibilidade confirmada para o tamanho escolhido. A taxa de proteção já aparece
+          destacada no resumo para a etapa de revisar e pagar.
         </div>
       ) : null}
     </div>
